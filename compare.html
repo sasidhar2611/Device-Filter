@@ -467,7 +467,16 @@ document.addEventListener('DOMContentLoaded', () => {
         let p = {
             id: dbData.id, name: `${dbData.brand} ${dbData.name}`, price: dbData.price,
             priceStr: `₹${dbData.price.toLocaleString('en-IN')}`, imageUrl: dbData.image_url,
-            scores: {}, specs: {}, links: (dbData.buy_links || []).map(l => ({ retailer: l.retailer_name, url: l.url }))
+            scores: {}, specs: {}, links: (dbData.buy_links || []).map(l => {
+                let mockUrl = l.url || "#";
+                // If it's a placeholder or missing, redirect to mock routes
+                if (mockUrl === "#" || mockUrl === "" || !mockUrl.startsWith('http')) {
+                    const ret = (l.retailer_name || "").toLowerCase();
+                    if (ret.includes('amazon')) mockUrl = `/mock/amazon/${dbData.id}`;
+                    else if (ret.includes('flipkart')) mockUrl = `/mock/flipkart/${dbData.id}`;
+                }
+                return { retailer: l.retailer_name, url: mockUrl };
+            })
         };
         const sc = dbData.scores || {};
         if(sc.camera_score) p.scores['Camera'] = sc.camera_score;
