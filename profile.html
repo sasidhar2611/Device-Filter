@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}DeviceFilter | Your Profile{% endblock %}
+
+{% block head %}
+<style>
+.profile-container {
+    max-width: 600px;
+    margin: 60px auto;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.profile-card {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    padding: 40px;
+    border-radius: var(--glass-radius);
+    text-align: center;
+}
+
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+    background: var(--accent-primary);
+    color: #000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: bold;
+    margin: 0 auto 24px;
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+}
+
+.profile-name {
+    font-size: 32px;
+    margin-bottom: 8px;
+    color: var(--text-color);
+}
+
+.profile-email {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 32px;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 32px;
+}
+
+.stat-box {
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.stat-val {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent-primary);
+}
+
+.profile-actions {
+    display: flex;
+    gap: 16px;
+}
+
+.profile-actions button {
+    flex: 1;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div id="profile-card-inner" class="profile-card" style="display: none;">
+        <div class="profile-avatar" id="prof-avatar">??</div>
+        <h1 class="profile-name" id="prof-name">Loading...</h1>
+        <p class="profile-email" id="prof-email">...</p>
+        
+        <div class="profile-stats">
+            <div class="stat-box">
+                <div class="stat-label">Member Since</div>
+                <div class="stat-val" id="prof-since">2024</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Provider</div>
+                <div class="stat-val" id="prof-provider">Local</div>
+            </div>
+        </div>
+        
+        <div class="profile-actions">
+            <button class="btn-secondary" onclick="window.location.href='/preferences'">Back to Finder</button>
+            <button class="btn-primary" id="prof-logout">Logout</button>
+        </div>
+    </div>
+    
+    <div id="loading-state" style="text-align: center; margin-top: 100px;">
+        <div class="df-spinner-ring" style="margin: 0 auto 20px;"></div>
+        <p style="color: rgba(255,255,255,0.5);">Verifying session...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('df_token');
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+
+    try {
+        const res = await fetch(`${CONFIG.BASE_URL}/api/auth/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const d = await res.json();
+        
+        if (d.success) {
+            const user = d.data.user;
+            document.getElementById('prof-name').textContent = user.name;
+            document.getElementById('prof-email').textContent = user.email;
+            document.getElementById('prof-avatar').textContent = user.name.substring(0,2).toUpperCase();
+            document.getElementById('prof-since').textContent = user.created_at ? new Date(user.created_at).getFullYear() : '2024';
+            document.getElementById('prof-provider').textContent = user.auth_provider || 'Local';
+            
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('profile-card-inner').style.display = 'block';
+        } else {
+            localStorage.removeItem('df_token');
+            window.location.href = '/login';
+        }
+    } catch (e) {
+        window.showToast("Connection failed.", "error");
+        window.location.href = '/login';
+    }
+
+    document.getElementById('prof-logout').addEventListener('click', () => {
+        localStorage.removeItem('df_token');
+        window.showToast("Logged out successfully.", "success");
+        setTimeout(() => window.location.href = '/login', 400);
+    });
+});
+</script>
+{% endblock %}

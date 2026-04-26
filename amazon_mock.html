@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon.in: Buy Online | {{ id }}</title>
+    <style>
+        :root {
+            --amazon-dark: #131921;
+            --amazon-light: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-orange-hover: #f3a847;
+            --amazon-text: #0f1111;
+            --amazon-link: #007185;
+            --amazon-price: #B12704;
+        }
+        body {
+            margin: 0;
+            font-family: "Amazon Ember", Arial, sans-serif;
+            background-color: #fff;
+            color: var(--amazon-text);
+        }
+        header {
+            background-color: var(--amazon-dark);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+        }
+        .amazon-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        .search-bar {
+            flex: 1;
+            display: flex;
+            height: 40px;
+            max-width: 800px;
+        }
+        .search-input {
+            flex: 1;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            padding: 0 10px;
+            outline: none;
+        }
+        .search-btn {
+            background-color: var(--amazon-orange);
+            border: none;
+            border-radius: 0 4px 4px 0;
+            padding: 0 15px;
+            cursor: pointer;
+        }
+        nav {
+            background-color: var(--amazon-light);
+            height: 39px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-size: 14px;
+            gap: 15px;
+        }
+        .main-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+        }
+        .img-col {
+            position: sticky;
+            top: 20px;
+            text-align: center;
+        }
+        .product-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 500px;
+        }
+        .info-col h1 {
+            font-size: 24px;
+            font-weight: 500;
+            margin: 0 0 10px 0;
+        }
+        .brand-link {
+            color: var(--amazon-link);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .rating {
+            color: #ffa41c;
+            margin: 10px 0;
+        }
+        .price-box {
+            border-top: 1px solid #e7e7e7;
+            padding: 15px 0;
+        }
+        .price-symbol { font-size: 13px; vertical-align: top; margin-top: 4px; display: inline-block; }
+        .price-whole { font-size: 28px; }
+        .buy-box {
+            border: 1px solid #d5d9d9;
+            border-radius: 8px;
+            padding: 20px;
+            height: fit-content;
+        }
+        .btn-amazon {
+            display: block;
+            width: 100%;
+            padding: 10px 0;
+            border-radius: 20px;
+            border: 1px solid;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-cart {
+            background-color: #ffd814;
+            border-color: #fcd200;
+        }
+        .btn-buy {
+            background-color: #ffa41c;
+            border-color: #ff8f00;
+        }
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .specs-table td {
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        .spec-label { font-weight: 700; width: 30%; }
+        
+        #loading {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: white; display: flex; justify-content: center; align-items: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading">Loading Amazon Experience...</div>
+
+    <header>
+        <a href="#" class="amazon-logo">amazon.in</a>
+        <div class="search-bar">
+            <input type="text" class="search-input" id="amazon-search">
+            <button class="search-btn">🔍</button>
+        </div>
+    </header>
+    <nav>
+        <span>All</span>
+        <span>Best Sellers</span>
+        <span>Mobiles</span>
+        <span>Customer Service</span>
+        <span>Electronics</span>
+    </nav>
+
+    <div class="main-container" id="product-content" style="visibility: hidden;">
+        <div class="img-col">
+            <img src="" alt="" id="p-img" class="product-img">
+        </div>
+        
+        <div class="info-col">
+            <a href="#" class="brand-link" id="p-brand">Visit Store</a>
+            <h1 id="p-name">Product Name Loading...</h1>
+            <div class="rating">⭐⭐⭐⭐⭐ 4.5 (2,491 ratings)</div>
+            
+            <div class="price-box">
+                <span style="color: #565959; font-size: 14px;">M.R.P.: <del id="p-mrp">₹0</del></span><br>
+                <span style="color: var(--amazon-price)">Deal of the Day:</span><br>
+                <span style="color: var(--amazon-price)">
+                    <span class="price-symbol">₹</span><span class="price-whole" id="p-price">0</span>
+                </span>
+                <p style="font-size: 14px; color: #565959;">Inclusive of all taxes</p>
+            </div>
+
+            <div style="font-size: 14px; line-height: 1.5;">
+                <p><strong>Brand:</strong> <span id="p-brand-2">--</span></p>
+                <p><strong>Category:</strong> <span id="p-cat">--</span></p>
+                <div id="p-specs-summary"></div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #e7e7e7; margin: 20px 0;">
+            
+            <h3>About this item</h3>
+            <ul id="p-features" style="font-size: 14px; line-height: 1.6; padding-left: 20px;">
+                <!-- Filled via JS -->
+            </ul>
+        </div>
+
+        <div class="buy-box">
+            <span class="price-symbol">₹</span><span class="price-whole" id="p-price-box">0</span>
+            <p style="color: var(--amazon-link); font-size: 14px;">FREE delivery <b>Tomorrow</b>. Order within 10 hrs 20 mins.</p>
+            <p style="color: #007600; font-weight: 700;">In stock.</p>
+            
+            <button class="btn-amazon btn-cart" onclick="alert('Added to Amazon Cart!')">Add to Cart</button>
+            <button class="btn-amazon btn-buy" onclick="alert('Proceeding to Checkout!')">Buy Now</button>
+            
+            <p style="font-size: 12px; color: #565959;">Ships from Amazon.in<br>Sold by Appario Retail Private Ltd</p>
+        </div>
+    </div>
+
+    <script src="/config.js"></script>
+    <script>
+        const deviceId = "{{ id }}";
+        
+        async function loadProduct() {
+            try {
+                const res = await fetch(`${CONFIG.BASE_URL}/api/device/${deviceId}`);
+                const json = await res.json();
+                if(!json.success) throw new Error("Fail");
+                
+                const d = json.data;
+                document.title = `Amazon.in: ${d.brand} ${d.name}`;
+                document.getElementById('p-name').textContent = `${d.brand} ${d.name}`;
+                document.getElementById('p-img').src = d.image_url;
+                document.getElementById('p-brand').textContent = `Visit the ${d.brand} Store`;
+                document.getElementById('p-brand-2').textContent = d.brand;
+                document.getElementById('p-cat').textContent = d.category;
+                document.getElementById('p-price').textContent = d.price.toLocaleString('en-IN');
+                document.getElementById('p-price-box').textContent = d.price.toLocaleString('en-IN');
+                document.getElementById('p-mrp').textContent = `₹${(d.price * 1.2).toLocaleString('en-IN', {maximumFractionDigits:0})}`;
+                
+                const features = document.getElementById('p-features');
+                Object.entries(d.specs).forEach(([k, v]) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${k.replace(/_/g, ' ').toUpperCase()}: ${v}`;
+                    features.appendChild(li);
+                });
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('product-content').style.visibility = 'visible';
+            } catch(e) {
+                document.getElementById('loading').innerHTML = "Product not found.";
+            }
+        }
+        
+        loadProduct();
+    </script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block title %}DeviceFilter | Your Top Picks{% endblock %}
+
+{% block head %}
+<style>
+.results-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.results-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.results-title {
+    font-size: 36px;
+    color: var(--text-color);
+    margin-bottom: 12px;
+}
+
+.results-subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.6);
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Match Type Formatting */
+.badge-close {
+    background: rgba(255, 170, 0, 0.1) !important;
+    color: #FFAA00 !important;
+    border: 1px solid rgba(255, 170, 0, 0.3) !important;
+}
+
+.badge-also {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.divider-also-consider {
+    width: 100%;
+    text-align: center;
+    margin: 60px 0 30px;
+    position: relative;
+}
+
+.divider-also-consider::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    z-index: -1;
+}
+
+.divider-also-consider span {
+    background: var(--bg-color);
+    padding: 0 20px;
+    font-family: var(--font-heading);
+    font-size: 24px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.sort-toggles {
+    display: flex;
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px;
+    padding: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.sort-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 999px;
+    font-size: 14px;
+    transition: var(--transition-smooth);
+}
+
+.sort-btn.active {
+    background: var(--accent-primary);
+    color: #000;
+    font-weight: 600;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+@media (max-width: 900px) {
+    .results-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .results-grid { grid-template-columns: 1fr; }
+}
+
+/* Device Card */
+.device-card {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: var(--glass-radius);
+    padding: 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition-smooth);
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.device-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 40px rgba(0, 212, 255, 0.1);
+    border-color: rgba(0, 212, 255, 0.3);
+}
+
+.card-rank-badge {
+    position: absolute;
+    top: -12px;
+    left: -12px;
+    background: var(--accent-primary);
+    color: #000;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+    z-index: 2;
+}
+
+.card-img-wrapper {
+    height: 180px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+    transition: transform 0.3s ease;
+}
+
+.device-card:hover .card-img {
+    transform: scale(1.05);
+}
+
+.card-name {
+    font-size: 20px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.card-price {
+    font-family: var(--font-body);
+    font-size: 18px;
+    color: var(--accent-primary);
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.card-scores {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    flex-grow: 1;
+}
+
+.score-pill {
+    background: rgba(0, 212, 255, 0.1);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: var(--text-color);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.card-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.card-actions button, .card-actions a {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    grid-column: 1 / -1;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-wrapper">
+
+    <div class="results-header">
+        <h1 class="results-title">Top Picks For You</h1>
+        <div class="results-subtitle" id="results-subtitle">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <div style="font-size: 14px; color: rgba(255,255,255,0.5);" id="results-count">-- Results</div>
+        <div class="sort-toggles">
+            <button class="sort-btn active" data-sort="rank">Relevance</button>
+            <button class="sort-btn" data-sort="price-low">Price: Low - High</button>
+            <button class="sort-btn" data-sort="price-high">Price: High - Low</button>
+        </div>
+    </div>
+
+    <div id="grid-primary" class="results-grid">
+        <!-- Rendered via JS -->
+    </div>
+    
+    <div id="also-consider-divider" class="divider-also-consider" style="display: none;">
+        <span>You Might Also Like</span>
+    </div>
+    
+    <div id="grid-secondary" class="results-grid">
+        <!-- Rendered via JS -->
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const subEl = document.getElementById('results-subtitle');
+    const cEl = document.getElementById('results-count');
+    const grid1 = document.getElementById('grid-primary');
+    const grid2 = document.getElementById('grid-secondary');
+    const divAlso = document.getElementById('also-consider-divider');
+    const sortBtns = document.querySelectorAll('.sort-btn');
+
+    let currentSort = 'rank';
+    let resultsData = [];
+
+    // Parse Preferences string cleanly for mapping natively
+    try {
+        const stateStr = sessionStorage.getItem('df_prefs_state');
+        if(stateStr) {
+            const state = JSON.parse(stateStr);
+            let s = [];
+            if(state.deviceType) s.push(state.deviceType);
+            if(state.budget) s.push(state.budget);
+            if(state.primary_usage) s.push(state.primary_usage.replace('_score','').charAt(0).toUpperCase() + state.primary_usage.replace('_score','').slice(1) + " First");
+            subEl.innerHTML = s.map(x => `<span style="background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 999px;">${x}</span>`).join('');
+        }
+    } catch(e) {}
+
+    // Load actual results mapped from Backend inside session or fetch live locally
+    try {
+        const raw = sessionStorage.getItem('df_last_results_raw');
+        if(raw) {
+            resultsData = JSON.parse(raw);
+        } else {
+            console.error("CRITICAL: No data returned from API. Huge dataset may be missing or server is erroring.");
+            resultsData = [];
+        }
+    } catch(e) { console.error(e); }
+
+    cEl.textContent = `${resultsData.length} Matches Found`;
+
+    // Render logic handles separation into primary (exact, close) and secondary (also_consider)
+    const render = () => {
+        grid1.innerHTML = '';
+        grid2.innerHTML = '';
+        
+        let primaryArr = resultsData.filter(d => d.match_type === 'exact' || d.match_type === 'close_match' || d.match_type === 'similar');
+        let secondaryArr = resultsData.filter(d => d.match_type === 'also_consider');
+
+        const sorter = (a, b) => {
+            if(currentSort === 'rank') return a.rank - b.rank;
+            if(currentSort === 'price-low') return a.price - b.price;
+            if(currentSort === 'price-high') return b.price - a.price;
+        };
+
+        primaryArr.sort(sorter);
+        secondaryArr.sort(sorter);
+
+        if(secondaryArr.length > 0) divAlso.style.display = 'block';
+        else divAlso.style.display = 'none';
+
+        const buildCard = (d, index) => {
+            const el = document.createElement('div');
+            el.className = 'device-card';
+            // Animation stagger
+            el.style.animation = `fadeIn 0.6s ease forwards ${index * 0.05}s`;
+
+            let badgeHtml = '';
+            if(d.match_type === 'exact') badgeHtml = `<div class="card-rank-badge">Rank #${d.rank}</div>`;
+            else if(d.match_type === 'close_match') badgeHtml = `<div class="card-rank-badge badge-close">Close Match • Rank #${d.rank}</div>`;
+            else if(d.match_type === 'similar') badgeHtml = `<div class="card-rank-badge badge-close">Similar Pick</div>`;
+            else badgeHtml = `<div class="card-rank-badge badge-also">Also Consider</div>`;
+
+            let prefsHtml = '';
+            if(d.pref1_score > 0) prefsHtml += `<span class="score-pill">P1: ${d.pref1_score}/100</span>`;
+            if(d.pref2_score > 0) prefsHtml += `<span class="score-pill">P2: ${d.pref2_score}/100</span>`;
+
+            el.innerHTML = `
+                ${badgeHtml}
+                <div class="card-img-wrapper">
+                    <img src="${d.image_url}" class="card-img" alt="${d.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\'><rect width=\\'24\\' height=\\'24\\' fill=\\'none\\'/><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'%23555\\'>No Image</text></svg>'">
+                </div>
+                <h3 class="card-name">${d.brand} ${d.name}</h3>
+                <div class="card-price">₹${d.price.toLocaleString('en-IN')}</div>
+                <div class="card-scores">${prefsHtml}</div>
+                <div class="card-actions">
+                    <button class="btn-primary" onclick="window.location.href='/device/${d.id}'">Details</button>
+                    <button class="btn-secondary" onclick="sessionStorage.setItem('df_incoming_compare', '${d.id}'); window.location.href='/compare';">Compare</button>
+                </div>
+            `;
+            return el;
+        };
+
+        primaryArr.forEach((d, i) => grid1.appendChild(buildCard(d, i)));
+        secondaryArr.forEach((d, i) => grid2.appendChild(buildCard(d, i)));
+    };
+
+    // Sorting Events
+    sortBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            sortBtns.forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            currentSort = e.target.dataset.sort;
+            render();
+        });
+    });
+
+    // Execute Initial
+    render();
+
+});
+</script>
+{% endblock %}

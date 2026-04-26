@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flipkart.com: {{ id }}</title>
+    <style>
+        :root {
+            --fk-blue: #2874f0;
+            --fk-yellow: #fb641b;
+            --fk-orange: #ff9f00;
+            --fk-text: #212121;
+            --fk-grey: #878787;
+        }
+        body {
+            margin: 0;
+            font-family: Roboto, Arial, sans-serif;
+            background-color: #f1f3f6;
+            color: var(--fk-text);
+        }
+        header {
+            background-color: var(--fk-blue);
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            width: 80%;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .fk-logo { font-style: italic; color: white; font-weight: 700; font-size: 20px; text-decoration: none; }
+        .fk-search { flex: 1; height: 36px; background: white; border-radius: 2px; padding: 0 15px; border: none; outline: none; }
+        
+        .main-container {
+            width: 90%;
+            max-width: 1244px;
+            margin: 10px auto;
+            background: white;
+            display: flex;
+            min-height: 80vh;
+            padding: 15px;
+            gap: 20px;
+        }
+        .left-panel {
+            width: 40%;
+            position: sticky;
+            top: 70px;
+            height: fit-content;
+        }
+        .img-wrapper {
+            border: 1px solid #f0f0f0;
+            height: 450px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        .product-img { max-height: 100%; max-width: 100%; }
+        
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .fk-btn {
+            flex: 1;
+            height: 56px;
+            border: none;
+            border-radius: 2px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-cart { background: var(--fk-orange); }
+        .btn-buy { background: var(--fk-yellow); }
+
+        .right-panel { flex: 1; padding: 10px; }
+        .breadcrumb { font-size: 12px; color: var(--fk-grey); margin-bottom: 10px; }
+        .product-title { font-size: 18px; margin: 0 0 10px 0; font-weight: 400; }
+        .rating-badge { background: #388e3c; color: white; padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+        .price-row { margin: 15px 0; }
+        .price-now { font-size: 28px; font-weight: 600; }
+        .price-old { color: var(--fk-grey); text-decoration: line-through; margin-left: 10px; }
+        
+        .offers-section h3 { font-size: 16px; font-weight: 500; }
+        .offer-item { font-size: 14px; margin-bottom: 8px; display: flex; gap: 10px; }
+        
+        #loading {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: white; display: flex; justify-content: center; align-items: center;
+            z-index: 200;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading">Flipkart Experience Loading...</div>
+
+    <header>
+        <div class="header-content">
+            <a href="#" class="fk-logo">Flipkart</a>
+            <input type="text" class="fk-search" placeholder="Search for products, brands and more">
+            <button style="background:white; color:var(--fk-blue); border:none; padding:5px 40px; font-weight:600;">Login</button>
+        </div>
+    </header>
+
+    <div class="main-container" id="product-content" style="visibility: hidden;">
+        <div class="left-panel">
+            <div class="img-wrapper">
+                <img src="" id="p-img" class="product-img">
+            </div>
+            <div class="button-row">
+                <button class="fk-btn btn-cart" onclick="alert('Added to Flipkart Cart!')">ADD TO CART</button>
+                <button class="fk-btn btn-buy" onclick="alert('Order Placed Successfully!')">BUY NOW</button>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="breadcrumb">Home > Electronics > <span id="p-cat">Category</span></div>
+            <h1 class="product-title" id="p-name">Loading...</h1>
+            <div>
+                <span class="rating-badge">4.4 ★</span>
+                <span style="color:var(--fk-grey); font-size:14px; margin-left:10px;">1,42,125 Ratings & 9,342 Reviews</span>
+            </div>
+
+            <div class="price-row">
+                <span class="price-now" id="p-price">₹0</span>
+                <span class="price-old" id="p-mrp">₹0</span>
+                <span style="color: #388e3c; font-weight: 600; margin-left: 10px;">18% off</span>
+            </div>
+
+            <div class="offers-section">
+                <h3>Available offers</h3>
+                <div class="offer-item">🏷️ <b>Bank Offer</b> 10% instant discount on ICICI Bank Credit Cards</div>
+                <div class="offer-item">🏷️ <b>Bank Offer</b> 5% Cashback on Flipkart Axis Bank Card</div>
+                <div class="offer-item">🏷️ <b>Partner Offer</b> Sign up for Flipkart Pay Later and get Flipkart Gift Card worth up to ₹500</div>
+            </div>
+
+            <div style="margin-top: 30px; border: 1px solid #f0f0f0; padding: 20px;">
+                <h3 style="margin-top:0">Product Highlights</h3>
+                <ul id="p-specs" style="font-size:14px; line-height:2; padding-left:20px;"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="/config.js"></script>
+    <script>
+        const deviceId = "{{ id }}";
+        
+        async function loadProduct() {
+            try {
+                const res = await fetch(`${CONFIG.BASE_URL}/api/device/${deviceId}`);
+                const json = await res.json();
+                if(!json.success) throw new Error("Fail");
+                
+                const d = json.data;
+                document.getElementById('p-name').textContent = `${d.brand} ${d.name} (${d.category.toUpperCase()})`;
+                document.getElementById('p-img').src = d.image_url;
+                document.getElementById('p-cat').textContent = d.category;
+                document.getElementById('p-price').textContent = `₹${d.price.toLocaleString('en-IN')}`;
+                document.getElementById('p-mrp').textContent = `₹${(d.price * 1.18).toLocaleString('en-IN', {maximumFractionDigits:0})}`;
+                
+                const specs = document.getElementById('p-specs');
+                Object.entries(d.specs).forEach(([k, v]) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${v} ${k.replace(/_/g, ' ')}`;
+                    specs.appendChild(li);
+                });
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('product-content').style.visibility = 'visible';
+            } catch(e) {
+                document.getElementById('loading').innerHTML = "Product not found.";
+            }
+        }
+        
+        loadProduct();
+    </script>
+</body>
+</html>

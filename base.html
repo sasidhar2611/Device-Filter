@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO Best Practices: Descriptive Title & Meta -->
+    <title>{% block title %}DeviceFilter | Smart Device Recommendations{% endblock %}</title>
+    <meta name="description" content="DeviceFilter is your ultimate smart device recommendation platform. Find and compare the best electronics tailored to your needs.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- App Styles -->
+    <link rel="stylesheet" href="/style.css">
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-left">
+            <button class="hamburger-btn" id="hamburger-toggle" aria-label="Toggle menu">
+                <span class="hamburger-icon"></span>
+            </button>
+        </div>
+        
+        <div class="nav-center">
+            <a href="/" class="logo" aria-label="DeviceFilter Home">
+                <div class="logo-hexagon">
+                    <span class="logo-d">D</span><span class="logo-f">F</span>
+                </div>
+            </a>
+        </div>
+        
+        <div class="nav-right">
+            <!-- Redirects to login if not authenticated (handled by backend or JS) -->
+            <a href="/profile" class="profile-icon" aria-label="User Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Slide-in Sidebar Menu -->
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar-btn" id="close-sidebar" aria-label="Close menu">&times;</button>
+        <nav class="sidebar-nav">
+            <a href="/preferences" class="nav-link" style="--anim-order: 1;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Find
+            </a>
+            <a href="/compare" class="nav-link" style="--anim-order: 2;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Compare
+            </a>
+            <a href="/about" class="nav-link" style="--anim-order: 3;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                About
+            </a>
+            <a href="/login" class="nav-link" style="--anim-order: 4;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                Login
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Dynamic Content -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Page-specific content goes here -->
+        {% endblock %}
+    </main>
+
+    <!-- App Scripts -->
+    <script src="/config.js"></script>
+    <script src="/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

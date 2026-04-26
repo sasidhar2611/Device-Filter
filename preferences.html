@@ -1,0 +1,816 @@
+{% extends "base.html" %}
+
+{% block title %}DeviceFilter | Your Preferences{% endblock %}
+
+{% block head %}
+<style>
+/* ---- Progress Bar ---- */
+.progress-container {
+    position: sticky;
+    top: 80px; /* Adjust according to absolute navbar height */
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    z-index: 900;
+    backdrop-filter: blur(10px);
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-primary);
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Page Layout & Wrapper ---- */
+.prefs-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 20px 100px; /* Bottom padding for sticky button */
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.step-section {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    display: none;
+}
+
+.step-section.active {
+    display: block;
+    animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUpFade {
+    to { opacity: 1; visibility: visible; transform: translateY(0); }
+}
+
+.step-header {
+    font-size: 36px;
+    margin-bottom: 24px;
+    color: var(--text-color);
+}
+.step-header small {
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    font-family: var(--font-body);
+    font-weight: normal;
+    margin-left: 12px;
+}
+
+/* ---- Component Grids ---- */
+.grid-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+@media (max-width: 600px) {
+    .grid-cards { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+
+.grid-cards-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+@media (max-width: 768px) { .grid-cards-4 { grid-template-columns: repeat(2, 1fr); } }
+
+.grid-cards-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+@media (max-width: 768px) { .grid-cards-5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .grid-cards-5 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Selection Cards */
+.select-card {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: var(--glass-radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.select-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-4px);
+}
+
+.select-card.selected {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+}
+
+.select-card.selected::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    box-shadow: inset 0 0 15px rgba(0, 212, 255, 0.3);
+    border-radius: var(--glass-radius);
+    pointer-events: none;
+}
+
+.select-card.disabled {
+    opacity: 0.3;
+    pointer-events: none;
+    filter: grayscale(1);
+}
+
+.card-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    line-height: 1;
+}
+.card-label {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+}
+
+/* Pills Selection (Budget) */
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.pill-btn {
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 18px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    background: transparent;
+    border: 1px solid var(--accent-primary);
+    color: var(--accent-primary);
+    user-select: none;
+}
+
+.pill-btn:hover {
+    background: rgba(0, 212, 255, 0.1);
+    box-shadow: var(--glow-shadow);
+}
+
+.pill-btn.selected {
+    background: var(--accent-primary);
+    color: var(--bg-color);
+    box-shadow: var(--glow-shadow);
+    border-color: var(--accent-primary);
+}
+
+.budget-error {
+    color: #FF4A4A;
+    margin-top: 10px;
+    font-size: 14px;
+    display: none;
+    animation: slideUpFade 0.3s ease forwards;
+}
+
+/* Chips Selection (Brands) */
+.chips-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.chip {
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    user-select: none;
+}
+
+.chip:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.chip.selected {
+    background: rgba(0, 212, 255, 0.15);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+}
+
+.chip .check-icon {
+    display: none;
+    width: 16px;
+    height: 16px;
+}
+.chip.selected .check-icon {
+    display: block;
+}
+
+.chips-actions {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.action-link {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: var(--font-body);
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: var(--transition-smooth);
+}
+.action-link:hover { color: var(--accent-primary); }
+
+
+/* ---- Sticky Footer Bottom ---- */
+.sticky-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px;
+    background: rgba(13, 13, 13, 0.85);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 800;
+    display: flex;
+    justify-content: center;
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+}
+
+.sticky-footer.visible {
+    transform: translateY(0);
+}
+
+.btn-submit-prefs {
+    width: 100%;
+    max-width: 400px;
+    font-size: 20px;
+    padding: 16px 24px;
+}
+
+/* ---- Coming Soon Modal ---- */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-smooth);
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    transform: scale(0.9);
+    transition: var(--transition-smooth);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 212, 255, 0.05);
+}
+
+.modal-overlay.active .modal-content { transform: scale(1); }
+
+.modal-icon { font-size: 60px; margin-bottom: 20px; animation: bounce 2s infinite ease-in-out; }
+.modal-title { font-size: 32px; color: var(--text-color); margin-bottom: 12px; }
+.modal-desc { color: rgba(255, 255, 255, 0.7); margin-bottom: 24px; }
+
+/* ---- Loading Spinner ---- */
+.loading-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(13, 13, 13, 0.9);
+    backdrop-filter: blur(10px);
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-smooth);
+}
+
+.loading-overlay.active {
+    opacity: 1; visibility: visible;
+}
+
+.spinner {
+    width: 60px; height: 60px;
+    border: 4px solid rgba(0, 212, 255, 0.1);
+    border-top: 4px solid var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 24px;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+}
+
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+.loading-text { font-family: var(--font-heading); font-size: 24px; color: var(--accent-primary); letter-spacing: 1px; animation: pulse 1.5s infinite alternate; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Progress Bar -->
+<div class="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<div class="prefs-wrapper">
+    <!-- Step 1: Device Type -->
+    <div class="step-section active" id="step-1">
+        <h2 class="step-header">What are you looking for?</h2>
+        <div class="grid-cards">
+            <div class="select-card type-card" data-val="mobile">
+                <div class="card-icon">📱</div>
+                <div class="card-label">Mobile</div>
+            </div>
+            <div class="select-card type-card" data-val="laptop">
+                <div class="card-icon">💻</div>
+                <div class="card-label">Laptop</div>
+            </div>
+            <div class="select-card type-card" data-val="tablet">
+                <div class="card-icon">📟</div>
+                <div class="card-label">Tablet</div>
+            </div>
+            <div class="select-card type-card" data-val="tv">
+                <div class="card-icon">📺</div>
+                <div class="card-label">TV</div>
+            </div>
+            <div class="select-card type-card" data-val="tws">
+                <div class="card-icon">🎧</div>
+                <div class="card-label">TWS Earbuds</div>
+            </div>
+            <div class="select-card type-card" data-val="smartwatch">
+                <div class="card-icon">⌚</div>
+                <div class="card-label">Smartwatch</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Budget (Hidden initially) -->
+    <div class="step-section" id="step-2">
+        <h2 class="step-header">What's your budget?</h2>
+        <div class="pill-group" id="budget-group">
+            <button class="pill-btn budget-pill" data-val="0-20k">₹0 – 20K</button>
+            <button class="pill-btn budget-pill" data-val="20k-30k">₹20K – 30K</button>
+            <button class="pill-btn budget-pill" data-val="30k-50k">₹30K – 50K</button>
+            <button class="pill-btn budget-pill" data-val="50k-80k">₹50K – 80K</button>
+            <button class="pill-btn budget-pill" data-val="80k+">₹80K+</button>
+        </div>
+        <div class="budget-error" id="budget-error">⚠ Budget is required to find accurate recommendations.</div>
+    </div>
+
+    <!-- Step 3: Brands -->
+    <div class="step-section" id="step-3">
+        <h2 class="step-header">Preferred Brands <small>(optional)</small></h2>
+        <div class="chips-actions">
+            <button class="action-link" id="btn-select-all">Select All</button>
+            <button class="action-link" id="btn-clear-all">Clear Selection</button>
+        </div>
+        <div class="chips-group" id="brand-container">
+            <!-- Dynamically populated via JS -->
+        </div>
+    </div>
+
+    <!-- Step 4: Primary Usage -->
+    <div class="step-section" id="step-4">
+        <h2 class="step-header">What matters most to you? <small>(Primary &middot; optional)</small></h2>
+        <div class="grid-cards-5" id="primary-usage-container">
+            <!-- Dynamically populated via JS -->
+        </div>
+    </div>
+
+    <!-- Step 5: Secondary Usage -->
+    <div class="step-section" id="step-5">
+        <h2 class="step-header">And second most important? <small>(Secondary &middot; optional)</small></h2>
+        <div class="grid-cards-5" id="secondary-usage-container">
+             <!-- Dynamically populated via JS -->
+        </div>
+    </div>
+
+    <!-- Step 6: Design Preference -->
+    <div class="step-section" id="step-6">
+        <h2 class="step-header" id="design-header">Screen design preference? <small>(optional)</small></h2>
+        <div class="grid-cards-4" id="design-container">
+            <!-- Generated based on device context Mobile only default -->
+        </div>
+    </div>
+
+</div>
+
+<!-- Sticky Submit Bar -->
+<div class="sticky-footer" id="sticky-footer">
+    <button class="btn-primary btn-submit-prefs" id="submit-prefs">Find Devices &rarr;</button>
+</div>
+
+<!-- Modal: Coming Soon -->
+<div class="modal-overlay" id="coming-soon-modal">
+    <div class="modal-content">
+        <div class="modal-icon">🚀</div>
+        <h3 class="modal-title">Coming Soon!</h3>
+        <p class="modal-desc">We're currently training our AI models to provide perfect recommendations for this category. Stay tuned!</p>
+        <button class="btn-primary" id="close-modal" style="width: 100%">Got it!</button>
+    </div>
+</div>
+
+<!-- Fullscreen Loader -->
+<div class="loading-overlay" id="loader">
+    <div class="spinner"></div>
+    <div class="loading-text">Analyzing database...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    /* ---- Configuration Data ---- */
+    const dataModel = {
+        mobile: {
+            brands: ["Samsung", "Apple", "Vivo", "Oppo", "Motorola", "OnePlus", "Redmi", "Realme", "Nothing", "iQOO", "Poco", "Nokia", "Sony", "Asus", "Lenovo"],
+            usages: [
+                { id: "camera", icon: "📷", label: "Camera" },
+                { id: "performance", icon: "⚡", label: "Performance" },
+                { id: "battery", icon: "🔋", label: "Battery" },
+                { id: "multimedia", icon: "🎵", label: "Multimedia" },
+                { id: "ui", icon: "🖥️", label: "UI/Software" }
+            ],
+            design: [
+                {id: "flat", icon: "📱", label: "Flat Screen"},
+                {id: "curved", icon: "📐", label: "Curved Screen"},
+                {id: "quad", icon: "💎", label: "Quad-Curve"},
+                {id: "folding", icon: "📖", label: "Folding"}
+            ]
+        },
+        laptop: {
+            brands: ["Apple", "Dell", "HP", "Lenovo", "Asus", "Acer", "MSI", "Razer", "Samsung"],
+            usages: [
+                { id: "performance", icon: "⚡", label: "Performance" },
+                { id: "processor", icon: "🧠", label: "Processor" },
+                { id: "graphics", icon: "🎮", label: "Graphics Card" },
+                { id: "screen", icon: "📐", label: "Display Size" },
+                { id: "ui", icon: "🖥️", label: "OS/Software" }
+            ],
+            design: [
+                // Simplified design block for laptops
+                {id: "clamshell", icon: "💻", label: "Clamshell"},
+                {id: "2in1", icon: "🔄", label: "2-in-1 Foldable"},
+                {id: "detachable", icon: "🔌", label: "Detachable"},
+                {id: "dual", icon: "📺", label: "Dual Screen"}
+            ]
+        }
+    };
+
+    /* ---- State Management ---- */
+    let prefsState = {
+        deviceType: "",
+        budget: "",
+        brands: [],
+        primaryUsage: "",
+        secondaryUsage: "",
+        design: ""
+    };
+
+    /* ---- DOM Elements ---- */
+    const typeCards = document.querySelectorAll('.type-card');
+    const budgetPills = document.querySelectorAll('.budget-pill');
+    const brandContainer = document.getElementById('brand-container');
+    const pUsageContainer = document.getElementById('primary-usage-container');
+    const sUsageContainer = document.getElementById('secondary-usage-container');
+    const designContainer = document.getElementById('design-container');
+    const progressBar = document.getElementById('progress-bar');
+    const stickyFooter = document.getElementById('sticky-footer');
+    const step2 = document.getElementById('step-2');
+    const step3 = document.getElementById('step-3');
+    const step4 = document.getElementById('step-4');
+    const step5 = document.getElementById('step-5');
+    const step6 = document.getElementById('step-6');
+    const submitBtn = document.getElementById('submit-prefs');
+    const budgetError = document.getElementById('budget-error');
+    
+    // Modal
+    const modal = document.getElementById('coming-soon-modal');
+    document.getElementById('close-modal').addEventListener('click', () => modal.classList.remove('active'));
+
+    /* ---- Initialization & Loading State ---- */
+    function saveState() { sessionStorage.setItem('df_prefs_state', JSON.stringify(prefsState)); }
+    
+    function loadState() {
+        const stored = sessionStorage.getItem('df_prefs_state');
+        if (stored) {
+            try {
+                prefsState = JSON.parse(stored);
+                applyStateToUI();
+            } catch(e) {}
+        }
+    }
+
+    /* ---- UI Render Functions ---- */
+    function updateProgress() {
+        // Calculate completed required steps. Device = 1, Budget = 1. The rest optional.
+        let completed = 0;
+        let total = 6;
+        if(prefsState.deviceType) completed++;
+        if(prefsState.budget) completed++;
+        // Give visual weighting to optional fields if filled
+        if(prefsState.brands.length > 0) completed++;
+        if(prefsState.primaryUsage) completed++;
+        if(prefsState.secondaryUsage) completed++;
+        if(prefsState.design) completed++;
+        
+        let percent = Math.max(5, (completed / total) * 100);
+        if(completed >= 2 && percent < 30) percent = 45; // Jump a bit when required met
+        progressBar.style.width = percent + '%';
+    }
+
+    function renderDynamicSections(type) {
+        if (!type || !dataModel[type]) return;
+        const config = dataModel[type];
+
+        // Brands
+        brandContainer.innerHTML = '';
+        config.brands.forEach(brand => {
+            const el = document.createElement('div');
+            el.className = 'chip';
+            if (prefsState.brands.includes(brand)) el.classList.add('selected');
+            el.innerHTML = `
+                ${brand}
+                <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            `;
+            el.addEventListener('click', () => toggleBrand(brand, el));
+            brandContainer.appendChild(el);
+        });
+
+        // Usages Generation logic
+        renderUsages(type);
+
+        // Design
+        designContainer.innerHTML = '';
+        document.getElementById('design-header').innerHTML = `${type === 'mobile' ? 'Screen' : 'Form Factor'} preference? <small>(optional)</small>`;
+        config.design.forEach(d => {
+            const el = document.createElement('div');
+            el.className = `select-card design-card ${prefsState.design === d.id ? 'selected' : ''}`;
+            el.innerHTML = `<div class="card-icon">${d.icon}</div><div class="card-label">${d.label}</div>`;
+            el.addEventListener('click', () => {
+                prefsState.design = prefsState.design === d.id ? "" : d.id; // togglable
+                document.querySelectorAll('.design-card').forEach(c => c.classList.remove('selected'));
+                if(prefsState.design) el.classList.add('selected');
+                saveState(); updateProgress();
+            });
+            designContainer.appendChild(el);
+        });
+    }
+
+    function renderUsages(type) {
+        const config = dataModel[type];
+        
+        // Primary
+        pUsageContainer.innerHTML = '';
+        config.usages.forEach(u => {
+            const el = document.createElement('div');
+            el.className = `select-card usage-card ${prefsState.primaryUsage === u.id ? 'selected' : ''}`;
+            el.innerHTML = `<div class="card-icon">${u.icon}</div><div class="card-label" style="font-size:15px">${u.label}</div>`;
+            el.addEventListener('click', () => {
+                if(prefsState.primaryUsage === u.id) {
+                    prefsState.primaryUsage = "";
+                } else {
+                    prefsState.primaryUsage = u.id;
+                    if(prefsState.secondaryUsage === u.id) prefsState.secondaryUsage = ""; // Clear conflict
+                }
+                saveState(); renderUsages(type); updateProgress();
+            });
+            pUsageContainer.appendChild(el);
+        });
+
+        // Secondary
+        sUsageContainer.innerHTML = '';
+        config.usages.forEach(u => {
+            const isConflicting = prefsState.primaryUsage === u.id;
+            const el = document.createElement('div');
+            el.className = `select-card usage-card ${prefsState.secondaryUsage === u.id ? 'selected' : ''} ${isConflicting ? 'disabled' : ''}`;
+            el.innerHTML = `<div class="card-icon">${u.icon}</div><div class="card-label" style="font-size:15px">${u.label}</div>`;
+            
+            if(!isConflicting) {
+                el.addEventListener('click', () => {
+                    prefsState.secondaryUsage = prefsState.secondaryUsage === u.id ? "" : u.id;
+                    saveState();
+                    renderUsages(type);
+                    updateProgress();
+                });
+            }
+            sUsageContainer.appendChild(el);
+        });
+    }
+
+    function toggleBrand(brand, element) {
+        const idx = prefsState.brands.indexOf(brand);
+        if (idx > -1) {
+            prefsState.brands.splice(idx, 1);
+            element.classList.remove('selected');
+        } else {
+            prefsState.brands.push(brand);
+            element.classList.add('selected');
+        }
+        saveState(); updateProgress();
+    }
+
+    function applyStateToUI() {
+        if (!prefsState.deviceType) return;
+        
+        // Mark type selected
+        typeCards.forEach(c => {
+            if (c.dataset.val === prefsState.deviceType) c.classList.add('selected');
+            else c.classList.remove('selected');
+        });
+
+        // Mark budget
+        if(prefsState.budget) {
+            budgetPills.forEach(p => {
+                if(p.dataset.val === prefsState.budget) p.classList.add('selected');
+                else p.classList.remove('selected');
+            });
+        }
+
+        // Render dynamics
+        renderDynamicSections(prefsState.deviceType);
+        revealSteps(true);
+        updateProgress();
+    }
+
+    function revealSteps(instant = false) {
+        // Show rest of the form
+        [step2, step3, step4, step5, step6].forEach((s, idx) => {
+            if(!s.classList.contains('active')) {
+                s.classList.add('active');
+                if(!instant) s.style.animationDelay = `${idx * 0.15}s`;
+            }
+        });
+        
+        setTimeout(() => {
+            stickyFooter.classList.add('visible');
+             // Smooth scroll to next section organically if first interaction
+             if(!instant) step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, instant ? 0 : 400);
+    }
+
+    /* ---- Event Listeners ---- */
+    
+    // Type selection
+    typeCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const val = card.dataset.val;
+            
+            if (["tablet", "tv", "tws", "smartwatch"].includes(val)) {
+                modal.classList.add('active');
+                return;
+            }
+
+            // Valid type chosen
+            if(prefsState.deviceType !== val) {
+                prefsState.deviceType = val;
+                // Reset child dependencies
+                prefsState.brands = [];
+                prefsState.primaryUsage = "";
+                prefsState.secondaryUsage = "";
+                prefsState.design = "";
+                
+                typeCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                
+                renderDynamicSections(val);
+                saveState();
+                revealSteps();
+                updateProgress();
+            }
+        });
+    });
+
+    // Budget Selection
+    budgetPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            budgetPills.forEach(p => p.classList.remove('selected'));
+            pill.classList.add('selected');
+            prefsState.budget = pill.dataset.val;
+            budgetError.style.display = 'none';
+            saveState();
+            updateProgress();
+        });
+    });
+
+    // Brand Actions
+    document.getElementById('btn-select-all').addEventListener('click', () => {
+        if(!prefsState.deviceType) return;
+        prefsState.brands = [...dataModel[prefsState.deviceType].brands];
+        renderDynamicSections(prefsState.deviceType);
+        saveState(); updateProgress();
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+         prefsState.brands = [];
+         renderDynamicSections(prefsState.deviceType);
+         saveState(); updateProgress();
+    });
+
+
+    // Submit Flow
+    submitBtn.addEventListener('click', async () => {
+        if(!prefsState.deviceType) return; // Prevent empty submit
+        if(!prefsState.budget) {
+            budgetError.style.display = 'block';
+            step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        const loader = document.getElementById('loader');
+        loader.classList.add('active');
+        // Clear old results to force a fresh UI state
+        sessionStorage.removeItem('df_last_results_raw');
+
+        // Prepare JSON payload
+        const payload = {
+            category: prefsState.deviceType,
+            device_type: prefsState.deviceType,
+            budget: prefsState.budget,
+            brands: prefsState.brands,
+            primary_usage: prefsState.primaryUsage,
+            secondary_usage: prefsState.secondaryUsage,
+            design: prefsState.design
+        };
+
+        try {
+            // Initiate the fetch to API endpoint natively via JWT headers
+            const token = localStorage.getItem('df_token');
+            const headers = { 'Content-Type': 'application/json' };
+            if(token) headers['Authorization'] = `Bearer ${token}`;
+            
+            const response = await fetch(`${CONFIG.BASE_URL}/api/recommend`, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json().catch(() => ({ status: 'error' }));
+            
+            // Store results temporarily to show on next page dynamically mapped explicitly based on exact schema
+            sessionStorage.setItem('df_last_results_raw', JSON.stringify(data.data || []));
+            
+            // Route to results
+            window.location.href = '/results';
+            
+        } catch (e) {
+            console.error("API flow failed, mimicking redirect for testing purposes", e);
+            setTimeout(() => {
+                 window.location.href = '/results';
+            }, 1500); // 1.5s delay for mock loading
+        }
+    });
+
+    // Initialization trigger
+    loadState();
+});
+</script>
+{% endblock %}

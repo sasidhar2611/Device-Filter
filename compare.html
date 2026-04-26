@@ -1,0 +1,761 @@
+{% extends "base.html" %}
+
+{% block title %}DeviceFilter | Compare Devices{% endblock %}
+
+{% block head %}
+<style>
+/* ---- Wrapper & Header ---- */
+.compare-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 100px;
+    min-height: calc(100vh - 80px);
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.compare-header {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 48px;
+    color: var(--text-color);
+}
+
+/* ---- Slots Container ---- */
+.slots-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 56px;
+}
+
+@media (max-width: 768px) {
+    .slots-container { grid-template-columns: 1fr; }
+}
+
+/* Filled Slot */
+.device-slot {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: var(--glass-radius);
+    padding: 32px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: var(--transition-smooth);
+}
+
+.device-slot:hover {
+    box-shadow: 0 15px 40px rgba(0, 212, 255, 0.1);
+}
+
+.remove-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255, 74, 74, 0.1);
+    color: #FF4A4A;
+    border: 1px solid rgba(255, 74, 74, 0.3);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    z-index: 10;
+}
+
+.remove-btn:hover {
+    background: #FF4A4A;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(255, 74, 74, 0.4);
+}
+
+.slot-img {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    margin-bottom: 24px;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+}
+
+.slot-name {
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.slot-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-primary);
+}
+
+/* Empty Slot */
+.empty-slot {
+    border: 2px dashed rgba(0, 212, 255, 0.4);
+    background: rgba(0, 212, 255, 0.02);
+    justify-content: center;
+}
+
+.empty-icon {
+    font-size: 48px;
+    color: var(--accent-primary);
+    margin-bottom: 16px;
+    opacity: 0.8;
+}
+
+.empty-label {
+    font-size: 18px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 24px;
+}
+
+.add-device-trigger {
+    background: var(--accent-primary);
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.add-device-trigger:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+.search-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 999px;
+    color: var(--text-color);
+    font-family: var(--font-body);
+    font-size: 15px;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+.search-input:focus {
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    border-color: var(--accent-primary);
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(0, 212, 255, 0.6);
+    pointer-events: none;
+}
+
+/* Search Dropdown */
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    margin-top: 8px;
+    background: var(--card-bg);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    border-radius: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    display: none;
+    text-align: left;
+}
+
+.search-wrapper.active .dropdown-menu { display: block; }
+
+.dropdown-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: var(--transition-smooth);
+}
+
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: rgba(0, 212, 255, 0.1); }
+
+.dropdown-item-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.dropdown-item-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.dropdown-item-name { font-size: 14px; font-weight: 500; }
+.dropdown-item-price { font-size: 12px; color: var(--accent-primary); }
+
+/* ---- Comparison Table ---- */
+.table-container {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: 16px;
+    padding: 32px;
+    display: none; /* hidden if not 2 devices */
+    overflow-x: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.compare-table {
+    width: 100%;
+    min-width: 600px; /* force scroll implicitly on small */
+    border-collapse: collapse;
+}
+
+.compare-table th {
+    padding: 16px;
+    text-align: left;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    color: var(--accent-primary);
+    border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+}
+
+.compare-table tr { transition: background 0.3s ease; }
+.compare-table tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+.compare-table tr:hover { background: rgba(0, 212, 255, 0.05); }
+
+.compare-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    width: 35%;
+}
+
+.compare-table td:first-child {
+    width: 30%;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Visual Highlights */
+.winner-text {
+    color: var(--accent-primary);
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+.score-bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.score-num { font-weight: 700; width: 35px; }
+
+.score-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+/* Colored specifically for win condition */
+.score-fill.winner {
+    background: var(--accent-primary);
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+.score-fill.loser { background: rgba(255,255,255,0.3); }
+.score-fill.tie { background: #A0C4FF; } /* Soft blue */
+
+/* Categories */
+.category-row td {
+    padding-top: 32px;
+    padding-bottom: 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent-primary);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+    background: transparent !important;
+}
+
+/* Empty State logic */
+.state-text-layer {
+    text-align: center;
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    padding: 40px;
+}
+
+/* Buy Links row */
+.buy-links-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 40px;
+    display: none;
+}
+@media (max-width: 768px) {
+    .buy-links-container { grid-template-columns: 1fr; }
+}
+.buy-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="compare-wrapper">
+    <h1 class="compare-header">Compare Devices</h1>
+
+    <!-- Slots Header Area -->
+    <div class="slots-container" id="slots-container">
+        <!-- Rendered via JS -->
+    </div>
+
+    <!-- Empty Info State -->
+    <div id="table-empty-state" class="state-text-layer">
+        Add devices to the slots above to begin comparison.
+    </div>
+
+    <!-- Comparative Table -->
+    <div class="table-container" id="table-container">
+        <table class="compare-table">
+            <thead>
+                <tr>
+                    <th>Specification</th>
+                    <th id="th-dev1">Device 1</th>
+                    <th id="th-dev2">Device 2</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- Rows JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Below Table actions -->
+    <div class="buy-links-container" id="buy-container">
+        <div class="buy-col" id="buy-col-1"></div>
+        <div class="buy-col" id="buy-col-2"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- Mock Database for API Simulation --- 
+    // In production, endpoints perform searches and object retrieval. 
+    const mockDB = {
+        "dev_1": {
+            id: "dev_1", name: "Samsung Galaxy S24 Ultra", price: 129999, priceStr: "₹1,29,999", 
+            imageUrl: "https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-492652-sm-s928bztqins-539573336?$650_519_PNG$",
+            scores: { Camera: 96, Performance: 99, Battery: 92, Display: 98 },
+            specs: { "RAM": "12 GB", "Storage": "512 GB", "Battery Capacity": "5000 mAh", "Processor": "Snapdragon 8 Gen 3", "Weight": "232 g" },
+            links: [{retailer: "Amazon", url:"#"}, {retailer: "Samsung", url:"#"}]
+        },
+        "dev_2": {
+            id: "dev_2", name: "Apple iPhone 15 Pro Max", price: 159900, priceStr: "₹1,59,900", 
+            imageUrl: "https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-7inch-naturaltitanium?wid=5120&hei=2880&fmt=p-jpg&qlt=80&.v=1692845702708",
+            scores: { Camera: 97, Performance: 98, Battery: 95, Display: 96 },
+            specs: { "RAM": "8 GB", "Storage": "512 GB", "Battery Capacity": "4422 mAh", "Processor": "A17 Pro", "Weight": "221 g" },
+            links: [{retailer: "Flipkart", url:"#"}]
+        },
+        "dev_3": {
+            id: "dev_3", name: "Google Pixel 8 Pro", price: 106999, priceStr: "₹1,06,999", 
+            imageUrl: "https://lh3.googleusercontent.com/B94Jz621f3w0W1QoH0uY93tF9WJjB0f4R86Z1Z61KjN6R612e4YJ=s800",
+            scores: { Camera: 98, Performance: 90, Battery: 88, Display: 95 },
+            specs: { "RAM": "12 GB", "Storage": "256 GB", "Battery Capacity": "5050 mAh", "Processor": "Tensor G3", "Weight": "213 g" },
+            links: [{retailer: "Amazon", url:"#"}]
+        },
+        "dev_4": {
+            id: "dev_4", name: "OnePlus 12", price: 64999, priceStr: "₹64,999", 
+            imageUrl: "https://image01.oneplus.net/ebp/202312/05/1-m00-51-c0-cpgm7wvnzzwafx9vaapz2c2t5y4772.png",
+            scores: { Camera: 89, Performance: 97, Battery: 96, Display: 92 },
+            specs: { "RAM": "12 GB", "Storage": "256 GB", "Battery Capacity": "5400 mAh", "Processor": "Snapdragon 8 Gen 3", "Weight": "220 g" },
+            links: [{retailer: "OnePlus", url:"#"}]
+        }
+    };
+
+    const dbArray = Object.values(mockDB);
+
+    // --- State Logic ---
+    let slots = [null, null]; // holds complete device objects
+
+    const hydrateState = async () => {
+        try {
+            const savedSlotsIds = JSON.parse(sessionStorage.getItem('df_compare_ids'));
+            
+            // Check if incoming from a "Compare" button on another page first
+            const incomingId = sessionStorage.getItem('df_incoming_compare');
+            let idsToFetch = [];
+            
+            if(savedSlotsIds && savedSlotsIds.length === 2) {
+                idsToFetch = [savedSlotsIds[0], savedSlotsIds[1]];
+            } else {
+                idsToFetch = [null, null];
+            }
+            
+            if(incomingId) {
+                if(!idsToFetch[0] && idsToFetch[1] != incomingId) idsToFetch[0] = incomingId;
+                else if(!idsToFetch[1] && idsToFetch[0] != incomingId) idsToFetch[1] = incomingId;
+                else if(idsToFetch[0] && idsToFetch[1] && idsToFetch[0] != incomingId && idsToFetch[1] != incomingId) {
+                    idsToFetch[1] = incomingId; // Override slot 2
+                }
+                sessionStorage.removeItem('df_incoming_compare');
+            }
+            
+            // Fetch cleanly together if either exact bounds mapped
+            if(idsToFetch[0] && idsToFetch[1]) {
+                const req = await fetch(`${CONFIG.BASE_URL}/api/compare?d1=${idsToFetch[0]}&d2=${idsToFetch[1]}`);
+                const data = await req.json();
+                if(data.success) {
+                    slots[0] = parseCompareDB(data.data.device_1);
+                    slots[1] = parseCompareDB(data.data.device_2);
+                }
+            } else {
+                // Fetch individually safely if only single binds mapped
+                if(idsToFetch[0]) {
+                    const req = await fetch(`${CONFIG.BASE_URL}/api/device/${idsToFetch[0]}`);
+                    const json = await req.json(); if(json.success) slots[0] = parseCompareDB(json.data);
+                }
+                if(idsToFetch[1]) {
+                    const req = await fetch(`${CONFIG.BASE_URL}/api/device/${idsToFetch[1]}`);
+                    const json = await req.json(); if(json.success) slots[1] = parseCompareDB(json.data);
+                }
+            }
+            renderSlots();
+        } catch(e) {}
+    }
+
+    const parseCompareDB = (dbData) => {
+        if(!dbData) return null;
+        let p = {
+            id: dbData.id, name: `${dbData.brand} ${dbData.name}`, price: dbData.price,
+            priceStr: `₹${dbData.price.toLocaleString('en-IN')}`, imageUrl: dbData.image_url,
+            scores: {}, specs: {}, links: (dbData.buy_links || []).map(l => ({ retailer: l.retailer_name, url: l.url }))
+        };
+        const sc = dbData.scores || {};
+        if(sc.camera_score) p.scores['Camera'] = sc.camera_score;
+        if(sc.performance_score) p.scores['Performance'] = sc.performance_score;
+        if(sc.battery_score) p.scores['Battery'] = sc.battery_score;
+        if(sc.multimedia_score) p.scores['Multimedia'] = sc.multimedia_score;
+        if(sc.screen_size_score) p.scores['Screen Size'] = sc.screen_size_score;
+        
+        const sp = dbData.specs || {};
+        for(const [k,v] of Object.entries(sp)) {
+            if(k !== 'device_id' && v) p.specs[k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())] = v;
+        }
+        return p;
+    };
+
+    const saveState = () => {
+        const ids = [slots[0]?.id || null, slots[1]?.id || null];
+        sessionStorage.setItem('df_compare_ids', JSON.stringify(ids));
+    };
+
+    // --- Render Logic ---
+    const sContainer = document.getElementById('slots-container');
+    const tableContainer = document.getElementById('table-container');
+    const tableEmpty = document.getElementById('table-empty-state');
+    const tBody = document.getElementById('table-body');
+    const th1 = document.getElementById('th-dev1');
+    const th2 = document.getElementById('th-dev2');
+    const buyContainer = document.getElementById('buy-container');
+    const buyCol1 = document.getElementById('buy-col-1');
+    const buyCol2 = document.getElementById('buy-col-2');
+
+    const renderSlots = () => {
+        sContainer.innerHTML = '';
+
+        [0, 1].forEach(index => {
+            const dev = slots[index];
+            const slotEl = document.createElement('div');
+            
+            if (dev) {
+                slotEl.className = 'device-slot';
+                slotEl.innerHTML = `
+                    <button class="remove-btn" data-idx="${index}">✕ Remove</button>
+                    <img src="${dev.imageUrl}" class="slot-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\'><rect width=\\'24\\' height=\\'24\\' fill=\\'none\\'/><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'%23555\\'>No Image</text></svg>'">
+                    <h2 class="slot-name">${dev.name}</h2>
+                    <div class="slot-price">${dev.priceStr}</div>
+                `;
+            } else {
+                slotEl.className = 'device-slot empty-slot';
+                slotEl.innerHTML = `
+                    <div class="empty-icon">+</div>
+                    <div class="empty-label">Slot ${index + 1} Empty</div>
+                    
+                    <button class="add-device-trigger" id="add-trigger-${index}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        Search Device
+                    </button>
+
+                    <div class="search-wrapper" id="search-wrap-${index}" style="display: none; width: 100%; margin-top: 20px;">
+                        <input type="text" class="search-input" placeholder="Enter device name..." id="search-inp-${index}">
+                        <div class="dropdown-menu" id="dropdown-${index}"></div>
+                    </div>
+                `;
+            }
+            sContainer.appendChild(slotEl);
+        });
+
+        attachSlotEvents();
+        renderTable();
+    };
+
+    const attachSlotEvents = () => {
+        // Toggle search visibility
+        [0, 1].forEach(index => {
+            const btn = document.getElementById(`add-trigger-${index}`);
+            const wrap = document.getElementById(`search-wrap-${index}`);
+            if(btn && wrap) {
+                btn.addEventListener('click', () => {
+                    btn.style.display = 'none';
+                    wrap.style.display = 'block';
+                    document.getElementById(`search-inp-${index}`).focus();
+                });
+            }
+        });
+        // Remove buttons
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(e.target.dataset.idx);
+                slots[idx] = null;
+                saveState();
+                renderSlots();
+            });
+        });
+
+        // Search inputs
+        [0, 1].forEach(index => {
+            const inp = document.getElementById(`search-inp-${index}`);
+            const wrap = document.getElementById(`search-wrap-${index}`);
+            const drop = document.getElementById(`dropdown-${index}`);
+            if(!inp) return;
+
+            let debounceTimer;
+            inp.addEventListener('input', (e) => {
+                const val = e.target.value.toLowerCase().trim();
+                clearTimeout(debounceTimer);
+                if(val.length < 2) {
+                    wrap.classList.remove('active');
+                    return;
+                }
+                
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const req = await fetch(`${CONFIG.BASE_URL}/api/search?q=${encodeURIComponent(val)}`);
+                        const data = await req.json();
+                        drop.innerHTML = '';
+                        
+                        if(data.success && data.data.length > 0) {
+                            data.data.forEach(resDevice => {
+                                const div = document.createElement('div');
+                                div.className = 'dropdown-item';
+                                div.innerHTML = `
+                                    <img src="${resDevice.image_url}" class="dropdown-item-img">
+                                    <div class="dropdown-item-info">
+                                        <span class="dropdown-item-name">${resDevice.brand} ${resDevice.name}</span>
+                                        <span class="dropdown-item-price">₹${resDevice.price.toLocaleString('en-IN')}</span>
+                                    </div>
+                                `;
+                                
+                                // On click, fetch full explicitly and map
+                                div.addEventListener('click', async () => {
+                                    const fullReq = await fetch(`${CONFIG.BASE_URL}/api/device/${resDevice.id}`);
+                                    const fullObj = await fullReq.json();
+                                    if(fullObj.success) {
+                                        slots[index] = parseCompareDB(fullObj.data);
+                                        saveState();
+                                        renderSlots();
+                                    }
+                                });
+                                drop.appendChild(div);
+                            });
+                            wrap.classList.add('active');
+                        } else {
+                            drop.innerHTML = `<div style="padding:16px; text-align:center; color:rgba(255,255,255,0.4); font-size:14px;">No matching devices found.</div>`;
+                            wrap.classList.add('active');
+                        }
+                    } catch(e) {}
+                }, 300);
+            });
+
+            // Close on outside click safely
+            document.addEventListener('click', (e) => {
+                if(wrap && !wrap.contains(e.target)) wrap.classList.remove('active');
+            });
+        });
+    };
+
+    // Numeric parser for intelligent mock comparables
+    const num = str => parseFloat(String(str).replace(/[^\d.-]/g, '')) || 0;
+
+    const renderTable = () => {
+        tBody.innerHTML = '';
+
+        if (!slots[0] || !slots[1]) {
+            tableContainer.style.display = 'none';
+            buyContainer.style.display = 'none';
+            tableEmpty.style.display = 'block';
+            return;
+        }
+
+        const d1 = slots[0];
+        const d2 = slots[1];
+
+        // Reveal blocks
+        tableContainer.style.display = 'block';
+        buyContainer.style.display = 'grid';
+        tableEmpty.style.display = 'none';
+
+        // Headers
+        th1.textContent = d1.name;
+        th2.textContent = d2.name;
+
+        /* Row Gen function */
+        let html = '';
+
+        // Category Row: Perf
+        html += `<tr class="category-row"><td colspan="3">Performance Scores</td></tr>`;
+        
+        const scoreKeys = Object.keys(d1.scores);
+        scoreKeys.forEach(key => {
+            const v1 = d1.scores[key] || 0;
+            const v2 = d2.scores[key] || 0;
+            
+            // Logic mapping colors
+            let c1 = v1 > v2 ? 'winner' : (v1 < v2 ? 'loser' : 'tie');
+            let c2 = v2 > v1 ? 'winner' : (v2 < v1 ? 'loser' : 'tie');
+
+            html += `
+                <tr>
+                    <td>${key}</td>
+                    <td>
+                        <div class="score-bar-wrapper">
+                            <span class="score-num ${c1 === 'winner' ? 'winner-text' : ''}">${v1}</span>
+                            <div class="score-track"><div class="score-fill ${c1}" style="width: ${v1}%"></div></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="score-bar-wrapper">
+                            <span class="score-num ${c2 === 'winner' ? 'winner-text' : ''}">${v2}</span>
+                            <div class="score-track"><div class="score-fill ${c2}" style="width: ${v2}%"></div></div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        // Category Row: Hardware
+        html += `<tr class="category-row"><td colspan="3">Hardware Specifications</td></tr>`;
+        
+        // Price hard compare
+        html += `
+            <tr>
+                <td>Price</td>
+                <td class="${d1.price < d2.price ? 'winner-text' : ''}">${d1.priceStr}</td>
+                <td class="${d2.price < d1.price ? 'winner-text' : ''}">${d2.priceStr}</td>
+            </tr>
+        `;
+
+        const specKeys = Object.keys(d1.specs);
+        specKeys.forEach(key => {
+            const s1 = d1.specs[key] || '--';
+            const s2 = d2.specs[key] || '--';
+            
+            let w1 = ''; let w2 = '';
+
+            // Heuristic highlighter - extract numbers safely logic.
+            // Certain keys larger is better (RAM, Battery) 
+            if(['RAM', 'Battery Capacity', 'Storage'].includes(key)) {
+                let n1 = num(s1); let n2 = num(s2);
+                if(n1 > n2) w1 = 'winner-text';
+                else if (n2 > n1) w2 = 'winner-text';
+            } 
+            // Weight lower is better
+            else if (key === 'Weight') {
+                let n1 = num(s1); let n2 = num(s2);
+                if(n1 < n2) w1 = 'winner-text';
+                else if (n2 < n1) w2 = 'winner-text';
+            }
+
+            html += `
+                <tr>
+                    <td>${key}</td>
+                    <td class="${w1}">${s1}</td>
+                    <td class="${w2}">${s2}</td>
+                </tr>
+            `;
+        });
+
+        tBody.innerHTML = html;
+
+        // Render Buy Links
+        const renderBuyCol = (dev, colEl) => {
+            colEl.innerHTML = '';
+            if(!dev.links || dev.links.length === 0) return;
+            dev.links.forEach(l => {
+                const a = document.createElement('a');
+                a.className = 'btn-secondary';
+                a.href = l.url;
+                a.target = '_blank';
+                a.style.width = '100%';
+                a.style.maxWidth = '300px';
+                a.style.display = 'inline-flex';
+                a.innerHTML = `
+                    <span style="font-size:18px">🛒</span>
+                    Buy from ${l.retailer}
+                `;
+                colEl.appendChild(a);
+            });
+        };
+        renderBuyCol(d1, buyCol1);
+        renderBuyCol(d2, buyCol2);
+    };
+
+    // Execution
+    const run = async () => {
+        await hydrateState();
+        renderSlots();
+    };
+    run();
+
+});
+</script>
+{% endblock %}

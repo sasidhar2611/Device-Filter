@@ -1,0 +1,17 @@
+kaggle
+requests
+beautifulsoup4
+selenium
+webdriver-manager
+pandas
+numpy
+thefuzz
+scikit-learn
+mysql-connector-python
+flask
+flask-cors
+bcrypt
+PyJWT
+python-dotenv
+gunicorn
+Authlib
