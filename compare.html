@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 slotEl.className = 'device-slot';
                 slotEl.innerHTML = `
                     <button class="remove-btn" data-idx="${index}">✕ Remove</button>
-                    <img src="${dev.imageUrl}" class="slot-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\'><rect width=\\'24\\' height=\\'24\\' fill=\\'none\\'/><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'%23555\\'>No Image</text></svg>'">
+                    <img src="${dev.imageUrl}" class="slot-img" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSJub25lIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM1NTUiPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='">
                     <h2 class="slot-name">${dev.name}</h2>
                     <div class="slot-price">${dev.priceStr}</div>
                 `;
